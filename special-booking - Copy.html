@@ -1,0 +1,785 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HELLO TAXI - Special Booking</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+font-family:Arial,sans-serif;
+background:#0b111d;
+color:white;
+}
+
+header{
+background:#080d17;
+padding:20px 6%;
+display:flex;
+justify-content:space-between;
+align-items:center;
+border-bottom:1px solid #ffc400;
+}
+
+header h2{color:white}
+header h2 span{color:#ffc400}
+header a{color:#ffc400;text-decoration:none;font-weight:bold}
+
+.container{max-width:850px;margin:35px auto;padding:20px}
+
+.card{
+background:#111;
+padding:28px;
+border-radius:16px;
+border:1px solid #ffc400;
+margin-bottom:25px;
+box-shadow:0 5px 25px #0005;
+}
+
+h1,h2{color:#ffc400;margin-bottom:10px}
+.subtitle{color:#ccc;margin-bottom:25px}
+
+.types{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:12px;
+margin-bottom:25px;
+}
+
+.type{
+border:1px solid #555;
+border-radius:12px;
+padding:17px 8px;
+text-align:center;
+cursor:pointer;
+background:#191919;
+font-weight:bold;
+}
+
+.type.active{
+border:2px solid #ffc400;
+background:#302608;
+color:#ffc400;
+}
+
+.type span{display:block;font-size:27px;margin-bottom:8px}
+
+.form-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:16px;
+}
+
+.field{margin-bottom:17px;position:relative}
+
+.field label{
+display:block;
+margin-bottom:7px;
+font-weight:bold;
+color:#ffc400;
+}
+
+.field input,.field select{
+width:100%;
+padding:13px;
+border:1px solid #555;
+border-radius:8px;
+font-size:15px;
+background:#0b111d;
+color:white;
+outline:none;
+}
+
+.field input:focus,.field select:focus{
+border-color:#ffc400;
+}
+
+.field input::placeholder{color:#999}
+.field select option{background:#111;color:white}
+
+.full{grid-column:1/-1}
+.hidden{display:none}
+
+/* LOCATION SUGGESTIONS */
+
+.suggestions{
+position:absolute;
+top:100%;
+left:0;
+width:100%;
+background:#111;
+border:1px solid #ffc400;
+border-radius:8px;
+z-index:1000;
+max-height:220px;
+overflow-y:auto;
+display:none;
+}
+
+.suggestion-item{
+display:block;
+width:100%;
+padding:12px;
+background:#111;
+color:white;
+border:none;
+border-bottom:1px solid #333;
+border-radius:0;
+text-align:left;
+font-size:13px;
+cursor:pointer;
+}
+
+.suggestion-item:hover{
+background:#ffc400;
+color:black;
+}
+
+.fare{
+background:#191919;
+padding:18px;
+border-radius:10px;
+margin:10px 0 20px;
+border:1px solid #ffc400;
+}
+
+.fare p{color:#ddd;margin-bottom:5px}
+.fare strong{font-size:28px;color:#ffc400}
+
+button{
+border:none;
+background:#ffc400;
+color:black;
+padding:14px 22px;
+border-radius:8px;
+cursor:pointer;
+font-weight:bold;
+font-size:15px;
+}
+
+button:hover{background:white}
+
+.book-btn{width:100%}
+
+.booking{
+background:#0b111d;
+border:1px solid #ffc400;
+padding:18px;
+border-radius:10px;
+margin-top:15px;
+}
+
+.booking h3{color:#ffc400;margin-bottom:12px}
+.booking p{color:#eee;margin:9px 0;font-size:14px}
+.booking b{color:#ffc400}
+.booking button{margin-top:12px}
+
+.empty-message{margin-top:15px;color:#ccc}
+
+@media(max-width:600px){
+header{padding:18px 5%}
+.container{padding:12px}
+.card{padding:18px}
+.types{grid-template-columns:1fr}
+.form-grid{grid-template-columns:1fr}
+.full{grid-column:auto}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>🚖 HELLO <span>TAXI</span></h2>
+<a href="customer.html">← Back to Home</a>
+</header>
+
+<div class="container">
+
+<div class="card">
+
+<h1>Special Ride Booking</h1>
+<p class="subtitle">Book your Airport, Outstation or Round Trip.</p>
+
+<div class="types">
+<div class="type active" data-type="Airport" onclick="chooseType(this)">
+<span>✈️</span>Airport
+</div>
+<div class="type" data-type="Outstation" onclick="chooseType(this)">
+<span>🛣️</span>Outstation
+</div>
+<div class="type" data-type="Round Trip" onclick="chooseType(this)">
+<span>🔄</span>Round Trip
+</div>
+</div>
+
+<form id="specialForm">
+
+<div class="form-grid">
+
+<div class="field">
+<label>Pickup Location</label>
+<input id="pickup" required autocomplete="off" placeholder="Search pickup location...">
+<div id="pickupSuggestions" class="suggestions"></div>
+</div>
+
+<div class="field">
+<label>Destination</label>
+<input id="destination" required autocomplete="off" placeholder="Search destination...">
+<div id="destinationSuggestions" class="suggestions"></div>
+</div>
+
+<div class="field">
+<label>Travel Date</label>
+<input type="date" id="travelDate" required>
+</div>
+
+<div class="field">
+<label>Travel Time</label>
+<input type="time" id="travelTime" required>
+</div>
+
+<div class="field">
+<label>Vehicle</label>
+<select id="vehicle">
+<option value="WagonR">WagonR</option>
+<option value="Swift">Swift</option>
+<option value="Dzire">Dzire</option>
+<option value="Ertiga">Ertiga</option>
+<option value="Innova">Innova</option>
+</select>
+</div>
+
+<div class="field">
+<label>Passengers</label>
+<select id="passengers">
+<option>1</option><option>2</option><option>3</option>
+<option>4</option><option>5</option><option>6</option>
+</select>
+</div>
+
+<div class="field full">
+<label>Automatic Driving Distance (KM)</label>
+<input type="number" id="distance" placeholder="Select both locations" readonly required>
+<small id="distanceNote" style="color:#ffc400">
+Select pickup and destination from suggestions.
+</small>
+</div>
+
+<div class="field full hidden" id="flightField">
+<label>Flight Number</label>
+<input id="flightNumber" placeholder="Example: AI 202">
+</div>
+
+<div class="field hidden" id="returnDateField">
+<label>Return Date</label>
+<input type="date" id="returnDate">
+</div>
+
+<div class="field hidden" id="returnTimeField">
+<label>Return Time</label>
+<input type="time" id="returnTime">
+</div>
+
+</div>
+
+<div class="fare">
+<p>Estimated Fare</p>
+<strong id="fare">₹0</strong>
+<p id="fareNote">Select locations to calculate fare.</p>
+</div>
+
+<button type="submit" class="book-btn">Confirm Special Booking</button>
+
+</form>
+</div>
+
+<div class="card">
+<h2>📋 My Special Bookings</h2>
+<div id="bookingList">
+<p class="empty-message">No special bookings yet.</p>
+</div>
+</div>
+
+</div>
+
+<script>
+
+let bookingType="Airport";
+
+const rates={
+WagonR:12,
+Swift:14,
+Dzire:14,
+Ertiga:17,
+Innova:20
+};
+
+let pickupCoords=null;
+let destinationCoords=null;
+
+let searchTimers={};
+let searchRequests={pickup:0,destination:0};
+let routeRequest=0;
+let calculatedDistance=null;
+
+
+// BOOKING TYPE
+
+function chooseType(element){
+
+document.querySelectorAll(".type").forEach(x=>x.classList.remove("active"));
+
+element.classList.add("active");
+bookingType=element.dataset.type;
+
+document.getElementById("flightField").classList.toggle("hidden",bookingType!=="Airport");
+
+document.getElementById("returnDateField").classList.toggle("hidden",bookingType!=="Round Trip");
+
+document.getElementById("returnTimeField").classList.toggle("hidden",bookingType!=="Round Trip");
+
+document.getElementById("returnDate").required=bookingType==="Round Trip";
+document.getElementById("returnTime").required=bookingType==="Round Trip";
+
+calculateFare();
+}
+
+
+// LOCATION SEARCH
+
+async function searchLocation(inputId,suggestionId){
+
+const input=document.getElementById(inputId);
+const query=input.value.trim();
+const box=document.getElementById(suggestionId);
+
+const requestId=++searchRequests[inputId];
+
+if(query.length<3){
+box.innerHTML="";
+box.style.display="none";
+return;
+}
+
+box.innerHTML='<p style="padding:12px;color:#ffc400">Searching...</p>';
+box.style.display="block";
+
+try{
+
+const url="https://photon.komoot.io/api/?q="+encodeURIComponent(query)+"&limit=6&lang=en";
+
+const response=await fetch(url);
+
+if(!response.ok) throw new Error("Search failed");
+
+const data=await response.json();
+
+if(requestId!==searchRequests[inputId])return;
+
+box.innerHTML="";
+
+if(!data.features || !data.features.length){
+box.innerHTML='<p style="padding:12px">No locations found.</p>';
+return;
+}
+
+data.features.forEach(place=>{
+
+const p=place.properties;
+
+const label=[
+p.name,
+p.street,
+p.city||p.town||p.village,
+p.state,
+p.country
+].filter(Boolean);
+
+const display=[...new Set(label)].join(", ");
+
+if(!display)return;
+
+const btn=document.createElement("button");
+btn.type="button";
+btn.className="suggestion-item";
+btn.textContent="📍 "+display;
+
+btn.addEventListener("click",()=>{
+
+input.value=display;
+
+const coords={
+lon:place.geometry.coordinates[0],
+lat:place.geometry.coordinates[1]
+};
+
+if(inputId==="pickup"){
+pickupCoords=coords;
+}else{
+destinationCoords=coords;
+}
+
+box.innerHTML="";
+box.style.display="none";
+
+calculateAutomaticDistance();
+
+});
+
+box.appendChild(btn);
+
+});
+
+}catch(error){
+
+if(requestId!==searchRequests[inputId])return;
+
+box.innerHTML='<p style="padding:12px;color:#ffc400">Search unavailable. Try again.</p>';
+
+console.error(error);
+
+}
+
+}
+
+
+// PICKUP INPUT
+
+document.getElementById("pickup").addEventListener("input",function(){
+
+pickupCoords=null;
+calculatedDistance=null;
+routeRequest++;
+
+document.getElementById("distance").value="";
+document.getElementById("distanceNote").textContent="Select pickup location again.";
+
+calculateFare();
+
+clearTimeout(searchTimers.pickup);
+
+searchTimers.pickup=setTimeout(()=>{
+searchLocation("pickup","pickupSuggestions");
+},500);
+
+});
+
+
+// DESTINATION INPUT
+
+document.getElementById("destination").addEventListener("input",function(){
+
+destinationCoords=null;
+calculatedDistance=null;
+routeRequest++;
+
+document.getElementById("distance").value="";
+document.getElementById("distanceNote").textContent="Select destination again.";
+
+calculateFare();
+
+clearTimeout(searchTimers.destination);
+
+searchTimers.destination=setTimeout(()=>{
+searchLocation("destination","destinationSuggestions");
+},500);
+
+});
+
+
+// AUTOMATIC DRIVING DISTANCE
+
+async function calculateAutomaticDistance(){
+
+if(!pickupCoords || !destinationCoords)return;
+
+const currentRequest=++routeRequest;
+
+const distanceInput=document.getElementById("distance");
+const note=document.getElementById("distanceNote");
+
+note.textContent="Calculating driving distance...";
+distanceInput.value="";
+calculatedDistance=null;
+
+calculateFare();
+
+try{
+
+const url=`https://router.project-osrm.org/route/v1/driving/${pickupCoords.lon},${pickupCoords.lat};${destinationCoords.lon},${destinationCoords.lat}?overview=false`;
+
+const response=await fetch(url);
+
+if(!response.ok)throw new Error("Route service unavailable");
+
+const data=await response.json();
+
+if(currentRequest!==routeRequest)return;
+
+if(data.code!=="Ok" || !data.routes || !data.routes.length){
+throw new Error("No route found");
+}
+
+const km=data.routes[0].distance/1000;
+
+calculatedDistance=km;
+
+distanceInput.value=km.toFixed(1);
+
+note.textContent="✓ Driving Distance: "+km.toFixed(1)+" KM";
+
+calculateFare();
+
+}catch(error){
+
+if(currentRequest!==routeRequest)return;
+
+distanceInput.value="";
+calculatedDistance=null;
+
+note.textContent="Could not calculate route. Please try again.";
+
+calculateFare();
+
+console.error(error);
+
+}
+
+}
+
+
+// AUTOMATIC FARE
+
+function calculateFare(){
+
+const km=Number(document.getElementById("distance").value);
+const vehicle=document.getElementById("vehicle").value;
+
+let total=km*rates[vehicle];
+
+if(bookingType==="Round Trip")total*=2;
+if(bookingType==="Outstation")total*=1.15;
+
+document.getElementById("fare").innerText=
+"₹"+(km>0?Math.round(total):0);
+
+document.getElementById("fareNote").innerText=
+km>0?"Approximate estimate. Final fare may vary.":"Select locations to calculate fare.";
+
+}
+
+document.getElementById("vehicle").addEventListener("change",calculateFare);
+
+
+// MINIMUM DATES
+
+const today=new Date().toLocaleDateString("en-CA");
+
+document.getElementById("travelDate").min=today;
+document.getElementById("returnDate").min=today;
+
+
+// GET BOOKINGS
+
+function getBookings(){
+
+return JSON.parse(localStorage.getItem("helloTaxiSpecialBookings")||"[]");
+
+}
+
+
+// CONFIRM BOOKING
+
+document.getElementById("specialForm").addEventListener("submit",function(e){
+
+e.preventDefault();
+
+const distance=Number(document.getElementById("distance").value);
+const travelDate=document.getElementById("travelDate").value;
+const travelTime=document.getElementById("travelTime").value;
+
+if(!pickupCoords||!destinationCoords||calculatedDistance===null){
+alert("Please select Pickup and Destination from suggestions and wait for distance calculation.");
+return;
+}
+
+if(distance<=0){
+alert("Invalid distance.");
+return;
+}
+
+if(new Date(travelDate+"T"+travelTime)<new Date()){
+alert("Please select a future travel date and time.");
+return;
+}
+
+if(bookingType==="Round Trip"){
+
+const returnDate=document.getElementById("returnDate").value;
+const returnTime=document.getElementById("returnTime").value;
+
+if(!returnDate||!returnTime||
+new Date(returnDate+"T"+returnTime)<=new Date(travelDate+"T"+travelTime)){
+
+alert("Return date and time must be after departure.");
+return;
+
+}
+
+}
+
+let fare=distance*rates[document.getElementById("vehicle").value];
+
+if(bookingType==="Round Trip")fare*=2;
+if(bookingType==="Outstation")fare*=1.15;
+
+const booking={
+
+id:"ST"+Date.now(),
+type:bookingType,
+pickup:document.getElementById("pickup").value.trim(),
+destination:document.getElementById("destination").value.trim(),
+date:travelDate,
+time:travelTime,
+vehicle:document.getElementById("vehicle").value,
+passengers:document.getElementById("passengers").value,
+distance:distance,
+fare:Math.round(fare),
+flight:document.getElementById("flightNumber").value.trim(),
+returnDate:document.getElementById("returnDate").value,
+returnTime:document.getElementById("returnTime").value,
+status:"Pending",
+createdAt:new Date().toISOString()
+
+};
+
+const bookings=getBookings();
+
+bookings.unshift(booking);
+
+localStorage.setItem("helloTaxiSpecialBookings",JSON.stringify(bookings));
+
+alert("Special booking submitted successfully!");
+
+this.reset();
+
+pickupCoords=null;
+destinationCoords=null;
+calculatedDistance=null;
+routeRequest++;
+
+document.getElementById("distance").value="";
+document.getElementById("distanceNote").textContent="Select pickup and destination from suggestions.";
+
+chooseType(document.querySelector('[data-type="Airport"]'));
+
+renderBookings();
+
+});
+
+
+// CANCEL BOOKING
+
+function cancelBooking(id){
+
+if(!confirm("Are you sure you want to cancel this booking?"))return;
+
+const bookings=getBookings().map(b=>
+b.id===id?{...b,status:"Cancelled"}:b
+);
+
+localStorage.setItem("helloTaxiSpecialBookings",JSON.stringify(bookings));
+
+renderBookings();
+
+}
+
+
+// HTML SECURITY
+
+function escapeHTML(value){
+
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c]));
+
+}
+
+
+// DISPLAY BOOKINGS
+
+function renderBookings(){
+
+const list=document.getElementById("bookingList");
+const bookings=getBookings();
+
+if(bookings.length===0){
+
+list.innerHTML='<p class="empty-message">No special bookings yet.</p>';
+return;
+
+}
+
+list.innerHTML=bookings.map(b=>`
+
+<div class="booking">
+
+<h3>🚕 ${escapeHTML(b.type)} - ${escapeHTML(b.id)}</h3>
+
+<p>📍 ${escapeHTML(b.pickup)} → ${escapeHTML(b.destination)}</p>
+
+<p>📅 ${escapeHTML(b.date)} | ${escapeHTML(b.time)}</p>
+
+<p>🚘 ${escapeHTML(b.vehicle)} | ${escapeHTML(b.passengers)} Passengers</p>
+
+<p>📏 Distance: ${Number(b.distance)||0} KM</p>
+
+<p>💰 Fare: ₹${Number(b.fare)||0}</p>
+
+${b.flight?`<p>✈️ Flight: ${escapeHTML(b.flight)}</p>`:""}
+
+${b.returnDate?`<p>🔄 Return: ${escapeHTML(b.returnDate)} ${escapeHTML(b.returnTime)}</p>`:""}
+
+<p>Status: <b>${escapeHTML(b.status)}</b></p>
+
+${b.status==="Pending"?`<button onclick="cancelBooking('${b.id}')">Cancel Booking</button>`:""}
+
+</div>
+
+`).join("");
+
+}
+
+
+// CLOSE SUGGESTIONS
+
+document.addEventListener("click",function(e){
+
+if(!e.target.closest(".field")){
+
+document.querySelectorAll(".suggestions").forEach(box=>{
+box.style.display="none";
+});
+
+}
+
+});
+
+
+// INITIAL LOAD
+
+renderBookings();
+
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,355 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HELLO TAXI - Driver Portal</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body class="driver-page">
+
+    <!-- DRIVER AUTHENTICATION -->
+
+    <section id="driver-auth-screen" class="driver-auth-screen">
+        <div class="driver-auth-box">
+
+            <h1>HELLO <span>TAXI</span></h1>
+            <p class="driver-auth-subtitle">Driver Partner Portal</p>
+
+            <!-- LOGIN -->
+
+            <div id="driver-login-form">
+                <h2>Driver Login</h2>
+
+                <input type="email" id="driver-login-email"
+                    placeholder="Email Address">
+
+                <input type="password" id="driver-login-password"
+                    placeholder="Password">
+
+                <button onclick="driverLogin()">Login</button>
+
+                <p>New Driver?
+                    <a href="#" onclick="showDriverSignup(); return false;">
+                        Create Account
+                    </a>
+                </p>
+            </div>
+
+            <!-- REGISTRATION -->
+
+            <div id="driver-signup-form" style="display:none;">
+                <h2>Driver Registration</h2>
+
+                <input type="text" id="driver-signup-name"
+                    placeholder="Full Name">
+
+                <input type="tel" id="driver-signup-mobile"
+                    placeholder="10 Digit Mobile Number"
+                    maxlength="10">
+
+                <input type="email" id="driver-signup-email"
+                    placeholder="Email Address">
+
+                <input type="password" id="driver-signup-password"
+                    placeholder="Create Password">
+
+                <label for="driver-vehicle-type">Vehicle Type</label>
+                <select id="driver-vehicle-type">
+                    <option value="">Select Vehicle</option>
+                    <option value="Bike">Bike</option>
+                    <option value="Auto">Auto</option>
+                    <option value="WagonR">WagonR</option>
+                    <option value="Swift">Swift</option>
+                    <option value="Dzire">Dzire</option>
+                    <option value="Ertiga">Ertiga</option>
+                    <option value="Innova">Innova</option>
+                </select>
+
+                <input type="text" id="driver-vehicle-number"
+                    placeholder="Vehicle Number (e.g. MH12AB1234)">
+
+                <button onclick="driverSignup()">Create Driver Account</button>
+
+                <p>Already Registered?
+                    <a href="#" onclick="showDriverLogin(); return false;">
+                        Login
+                    </a>
+                </p>
+            </div>
+
+            <p id="driver-auth-message"></p>
+        </div>
+    </section>
+
+
+    <!-- DRIVER DASHBOARD -->
+
+    <div id="driver-dashboard-screen" style="display:none;">
+
+        <header class="driver-navbar">
+            <h2>HELLO <span>TAXI</span></h2>
+
+          
+<div class="driver-nav-actions">
+
+    <a href="index.html" class="driver-home-btn">
+        <i class="fas fa-home"></i> Home
+    </a>
+
+    <span id="driver-status-text">Offline</span>
+
+    <button class="logout-btn" onclick="driverLogout()">
+        <i class="fas fa-sign-out-alt"></i> Logout
+    </button>
+
+</div>
+
+        </header>
+
+        <main class="driver-dashboard">
+
+            <div class="driver-welcome">
+                <h1>Driver Dashboard</h1>
+                <p>Manage your rides and earnings</p>
+            </div>
+
+            <!-- PROFILE -->
+
+            <div class="driver-profile-card">
+                <div class="driver-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+
+                <div class="driver-profile-info">
+                    <h2 id="driver-name">Driver Name</h2>
+                    <p id="driver-mobile">Mobile Number</p>
+                    <p id="driver-vehicle-info">Vehicle Details</p>
+                </div>
+
+                <button id="driver-online-btn"
+                    onclick="toggleDriverStatus()">
+                    Go Online
+                </button>
+            </div>
+
+            <!-- STATISTICS -->
+
+            <div class="driver-stats">
+
+                <div class="driver-stat-card">
+                    <i class="fas fa-bell"></i>
+                    <h2 id="new-ride-count">0</h2>
+                    <p>New Requests</p>
+                </div>
+
+                <div class="driver-stat-card">
+                    <i class="fas fa-route"></i>
+                    <h2 id="active-ride-count">0</h2>
+                    <p>Active Rides</p>
+                </div>
+
+                <div class="driver-stat-card">
+                    <i class="fas fa-check-circle"></i>
+                    <h2 id="completed-ride-count">0</h2>
+                    <p>Completed Rides</p>
+                </div>
+
+                <div class="driver-stat-card">
+                    <i class="fas fa-wallet"></i>
+                    <h2 id="driver-earnings">₹0</h2>
+                    <p>Total Earnings</p>
+                </div>
+
+            </div>
+
+            <!-- NEW REQUESTS -->
+
+            <section class="driver-section">
+                <h2><i class="fas fa-bell"></i> New Ride Requests</h2>
+                <div id="driver-new-rides">
+                    <p>No new ride requests.</p>
+                </div>
+            </section>
+
+            <!-- ACTIVE RIDES -->
+
+            <section class="driver-section">
+                <h2><i class="fas fa-car-side"></i> My Active Rides</h2>
+                <div id="driver-active-rides">
+                    <p>No active rides.</p>
+                </div>
+            </section>
+
+            <!-- COMPLETED RIDES -->
+
+            <section class="driver-section">
+                <h2><i class="fas fa-history"></i> Completed Rides</h2>
+                <div id="driver-completed-rides">
+                    <p>No completed rides.</p>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+    <!-- SPECIAL BOOKINGS SECTION -->
+
+<section id="specialDriverBookings">
+
+    <h2>⭐ Special Booking Requests</h2>
+    <p>Airport, Outstation  AND Round Trip bookings .</p>
+
+    <div id="driverSpecialList">
+        <p>Loading special bookings...</p>
+    </div>
+
+</section>
+
+<script>
+(function () {
+
+    function getSpecialBookings() {
+        try {
+            return JSON.parse(
+                localStorage.getItem("helloTaxiSpecialBookings") || "[]"
+            );
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function safeSpecialText(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    function renderDriverSpecialBookings() {
+
+        const area = document.getElementById("driverSpecialList");
+        if (!area) return;
+
+        const bookings = getSpecialBookings();
+
+        if (bookings.length === 0) {
+            area.innerHTML = "<p>No special bookings available yet.</p>";
+            return;
+        }
+
+        area.innerHTML = bookings.map(booking => {
+
+            const status = booking.status || "Pending";
+
+            return `
+                <div class="special-driver-card">
+
+                    <h3>${safeSpecialText(booking.type || "Special Booking")}</h3>
+
+                    <p><strong>Pickup:</strong>
+                        ${safeSpecialText(booking.pickup)}</p>
+
+                    <p><strong>Destination:</strong>
+                        ${safeSpecialText(booking.destination)}</p>
+
+                    <p><strong>Date:</strong>
+                        ${safeSpecialText(booking.date)}</p>
+
+                    <p><strong>Time:</strong>
+                        ${safeSpecialText(booking.time)}</p>
+
+                    <p><strong>Vehicle:</strong>
+                        ${safeSpecialText(booking.vehicle)}</p>
+
+                    <p><strong>Passengers:</strong>
+                        ${safeSpecialText(booking.passengers)}</p>
+
+                    <p><strong>Fare:</strong>
+                        ₹${safeSpecialText(booking.fare)}</p>
+
+                    <p><strong>Status:</strong>
+                        <span class="special-status">${safeSpecialText(status)}</span>
+                    </p>
+
+                    ${booking.flight ? `
+                        <p><strong>Flight:</strong>
+                            ${safeSpecialText(booking.flight)}</p>
+                    ` : ""}
+
+                    ${booking.returnDate ? `
+                        <p><strong>Return Date:</strong>
+                            ${safeSpecialText(booking.returnDate)}</p>
+                    ` : ""}
+
+                    <div class="special-actions">
+
+                        ${status === "Pending" ? `
+                            <button class="accept-special"
+                                onclick="updateDriverSpecialStatus('${safeSpecialText(booking.id)}','Accepted')">
+                                Accept
+                            </button>
+
+                            <button class="reject-special"
+                                onclick="updateDriverSpecialStatus('${safeSpecialText(booking.id)}','Rejected')">
+                                Reject
+                            </button>
+                        ` : ""}
+
+                        ${status === "Accepted" ? `
+                            <button class="complete-special"
+                                onclick="updateDriverSpecialStatus('${safeSpecialText(booking.id)}','Completed')">
+                                Complete Ride
+                            </button>
+                        ` : ""}
+
+                    </div>
+
+                </div>
+            `;
+
+        }).join("");
+    }
+
+    window.updateDriverSpecialStatus = function (id, newStatus) {
+
+        const bookings = getSpecialBookings();
+
+        const booking = bookings.find(item =>
+            String(item.id) === String(id)
+        );
+
+        if (!booking) {
+            alert("Booking not found!");
+            return;
+        }
+
+        booking.status = newStatus;
+
+        localStorage.setItem(
+            "helloTaxiSpecialBookings",
+            JSON.stringify(bookings)
+        );
+
+        alert("Booking status updated: " + newStatus);
+
+        renderDriverSpecialBookings();
+    };
+
+    renderDriverSpecialBookings();
+
+    window.addEventListener("storage", renderDriverSpecialBookings);
+
+})();
+</script>
+</body>
+
+</html>

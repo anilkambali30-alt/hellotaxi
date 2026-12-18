@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Customer Dashboard | HELLO TAXI</title>
+
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<header class="navbar">
+    <div class="logo">HELLO<span>TAXI</span></div>
+    <nav>
+        
+        <a href="index.html">Home</a>
+        <a href="special-booking.html">Special Booking</a>
+ <button class="logout-btn" onclick="logout()">
+    
+    <i class="fas fa-sign-out-alt"></i>
+    Logout
+</button>
+</header>
+
+<!-- CUSTOMER DASHBOARD -->
+<section class="dashboards">
+
+    <div class="customer-welcome">
+        <span class="dashboard-label">CUSTOMER PANEL</span>
+        <h1>Welcome to <span>HELLO TAXI</span></h1>
+        <p>Manage your rides and enjoy a comfortable journey.</p>
+    </div>
+
+    <!-- DASHBOARD STATS -->
+    <div class="customer-stats">
+
+        <div class="customer-stat-card">
+            <h2 id="total-rides">0</h2>
+            <p>Total Bookings</p>
+        </div>
+
+        <div class="customer-stat-card">
+            <h2 id="completed-rides">0</h2>
+            <p>Completed Rides</p>
+        </div>
+
+        <div class="customer-stat-card">
+            <h2 id="pending-rides">0</h2>
+            <p>Pending Rides</p>
+        </div>
+
+    </div>
+
+    <!-- DASHBOARD CARDS -->
+    <div class="dashboard-container">
+
+        <div class="dashboard-card">
+            <h3>🚕 Book a Ride</h3>
+            <p>Book your next taxi journey.</p>
+            <a href="index.html#booking" class="main-btn">
+                Book Now
+            </a>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>📋 My Rides</h3>
+            <p>View your saved ride bookings.</p>
+            <button onclick="displayCustomerRides()">
+                View Rides
+            </button>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>👤 My Profile</h3>
+            <p>Customer account section.</p>
+            <button onclick="alert('Profile Demo')">
+                View Profile
+            </button>
+        </div>
+
+    </div>
+
+<!-- SPECIAL BOOKING HISTORY -->
+
+<section class="customer-special-bookings" id="customerSpecialBookings">
+
+    <div class="special-heading">
+        <span>HELLO TAXI</span>
+        <h2>Special Booking History</h2>
+        <p>Airport, Outstation & Round Trip Bookings</p>
+    </div>
+
+    <div id="customerSpecialList">
+        <p>No special bookings found.</p>
+    </div>
+
+</section>
+
+
+    <!-- BOOKING HISTORY -->
+    <div class="booking-box" id="ride-list">
+
+        <h3>My Booking History</h3>
+
+        <div id="customer-rides">
+            <p>Click on View Rides to see your bookings.</p>
+        </div>
+
+    </div>
+
+</section>
+
+<script src="script.js"></script>
+
+<script>
+
+// DISPLAY CUSTOMER RIDES
+
+function displayCustomerRides() {
+
+    const rides = JSON.parse(
+        localStorage.getItem("helloTaxiRides")
+    ) || [];
+
+    const area = document.getElementById("customer-rides");
+
+    const total = rides.length;
+
+    const completed = rides.filter(
+        ride => String(ride.status).toLowerCase() === "completed"
+    ).length;
+
+    const pending = rides.filter(
+        ride => String(ride.status).toLowerCase() === "pending"
+    ).length;
+
+    document.getElementById("total-rides").textContent = total;
+    document.getElementById("completed-rides").textContent = completed;
+    document.getElementById("pending-rides").textContent = pending;
+
+    if (rides.length === 0) {
+        area.innerHTML = "<p>No bookings found.</p>";
+        return;
+    }
+
+    area.innerHTML = rides.map((ride, index) => `
+        <div class="service-card">
+            <h3>Ride #${index + 1}</h3>
+
+            <p>Pickup: ${escapeHTML(ride.pickup)}</p>
+            <p>Drop: ${escapeHTML(ride.drop)}</p>
+            <p>Taxi: ${escapeHTML(ride.taxi)}</p>
+            <p>Status: ${escapeHTML(ride.status)}</p>
+            <p>Distance: ${Number(ride.distance) || 0} KM</p>
+            <p>Fare: ₹${Number(ride.fare) || 0}</p>
+        </div>
+    `).join("");
+}
+
+// HTML SECURITY
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+
+}
+// =====================================
+// CUSTOMER SPECIAL BOOKINGS
+// =====================================
+
+function displayCustomerSpecialBookings() {
+
+    const container = document.getElementById("customerSpecialList");
+
+    if (!container) return;
+
+    const bookings = JSON.parse(
+        localStorage.getItem("helloTaxiSpecialBookings") || "[]"
+    );
+
+    if (bookings.length === 0) {
+        container.innerHTML = "<p>No Special Bookings Found.</p>";
+        return;
+    }
+
+    container.innerHTML = bookings.map(booking => `
+        <div class="customer-special-card">
+
+            <h3>${escapeHTML(booking.type || "Special Booking")}</h3>
+
+            <p><b>Pickup:</b> ${escapeHTML(booking.pickup || "")}</p>
+            <p><b>Destination:</b> ${escapeHTML(booking.destination || "")}</p>
+            <p><b>Date:</b> ${escapeHTML(booking.date || "")}</p>
+            <p><b>Time:</b> ${escapeHTML(booking.time || "")}</p>
+            <p><b>Vehicle:</b> ${escapeHTML(booking.vehicle || "")}</p>
+            <p><b>Passengers:</b> ${escapeHTML(String(booking.passengers || ""))}</p>
+            <p><b>Fare:</b> ₹${escapeHTML(String(booking.fare || 0))}</p>
+            <p><b>Status:</b> ${escapeHTML(booking.status || "Pending")}</p>
+
+        </div>
+    `).join("");
+}
+
+// LOAD DASHBOARD DATA
+
+document.addEventListener("DOMContentLoaded", function() {
+
+    displayCustomerRides();
+
+    // LOAD SPECIAL BOOKINGS
+    displayCustomerSpecialBookings();
+
+});
+
+</script>
+
+</body>
+</html>
